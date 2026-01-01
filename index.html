@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jarvis - AI Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Auth Screen -->
+    <div id="authScreen" class="auth-container">
+        <div class="auth-background">
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+        </div>
+
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-atom"></i>
+                </div>
+                <h1 class="logo-text-lg">Welcome to Jarvis</h1>
+                <p class="auth-subtitle">Your personal AI companion</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="active" onclick="switchAuth('login')">Login</button>
+                <button onclick="switchAuth('register')">Register</button>
+            </div>
+
+            <form id="loginForm" class="auth-form">
+                <div class="input-group">
+                    <i class="fa-regular fa-envelope"></i>
+                    <input type="email" id="loginEmail" placeholder="Email address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                </div>
+                <button type="submit" class="auth-btn">
+                    Sign In <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <form id="registerForm" class="auth-form hidden">
+                <div class="input-group">
+                    <i class="fa-regular fa-user"></i>
+                    <input type="text" id="regUsername" placeholder="Full Name" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-regular fa-envelope"></i>
+                    <input type="email" id="regEmail" placeholder="Email address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="regPassword" placeholder="Password" required>
+                </div>
+                <button type="submit" class="auth-btn">
+                    Create Account <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+            <p id="authError" class="error-msg"></p>
+        </div>
+    </div>
+
+    <!-- Main App (Hidden until logged in) -->
+    <div id="appScreen" class="app-wrapper hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <button class="menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+                <span class="logo-text">Jarvis</span>
+            </div>
+
+            <button class="new-chat-btn" id="newChatBtn">
+                <i class="fa-solid fa-plus"></i>
+                <span>New chat</span>
+            </button>
+
+            <div class="recents-section">
+                <span class="section-title">Recent</span>
+                <div class="history-list" id="historyList"></div>
+            </div>
+
+            <div class="sidebar-footer">
+                <button class="footer-item" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i>
+                    Logout</button>
+
+                <div class="user-indicator">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-location">
+                        <span id="userNameDisplay">User</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-container">
+            <header class="top-nav">
+                <div class="nav-left">
+                    <button class="menu-btn mobile-menu-btn" onclick="toggleSidebar()">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <span class="app-brand">Jarvis</span>
+                </div>
+                <div class="nav-right">
+                    <span class="badge-pro">PRO</span>
+                    <div class="user-avatar-small" id="userAvatarTop">U</div>
+                </div>
+            </header>
+
+            <div class="chat-viewport" id="chatContainer">
+                <div class="welcome-container" id="welcomeScreen">
+                    <div class="greeting-section">
+                        <h2 class="greeting-sub">Hi <span id="welcomeUser">User</span></h2>
+                        <h1 class="greeting-main">Happy New Year!<br>Let's make it your<br>best yet</h1>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <!-- Input Area (Card Style) -->
+            <div class="input-container">
+                <!-- Image Preview -->
+                <div id="imagePreviewContainer" class="hidden">
+                    <img id="imagePreview" src="" alt="Preview">
+                    <button class="remove-img" onclick="clearImage()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <div class="input-card">
+                    <div id="voiceIndicator" class="voice-indicator hidden">
+                        <span class="listening-text">Listening</span>
+                        <div class="audio-wave">
+                            <span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    <input type="text" id="userInput" placeholder="Ask Jarvis" autocomplete="off">
+
+                    <div class="input-controls">
+                        <div class="controls-left">
+                            <div class="attachment-wrapper">
+                                <button class="icon-btn" id="plusBtn" onclick="triggerImageUpload()">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                                <input type="file" id="imageInput" accept="image/*" hidden>
+                            </div>
+                        </div>
+
+                        <div class="controls-right">
+                            <button class="icon-btn voice-btn" id="voiceBtn" title="Voice Input">
+                                <i class="fa-solid fa-microphone"></i>
+                            </button>
+                            <!-- Send button is usually hidden until typing or active in this design, but showing it for logic -->
+                            <button class="send-btn hidden" id="sendBtn">
+                                <i class="fa-solid fa-arrow-up"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Voice Overlay -->
+    <div class="voice-overlay hidden" id="voiceOverlay">
+        <div class="voice-visualizer">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+        </div>
+        <p>Listening...</p>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
